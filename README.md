@@ -1,73 +1,40 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="200" alt="Nest Logo" /></a>
-</p>
+# Meme Factory · API проектов и приёмки
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+NestJS-сервис для Telegram Mini App хранит проекты, задания и журнал действий. Автор передаёт работу на проверку; заказчик принимает её или возвращает с комментарием. Клиент читает результат через API и показывает ход работы.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://coveralls.io/github/nestjs/nest?branch=master" target="_blank"><img src="https://coveralls.io/repos/github/nestjs/nest/badge.svg?branch=master#9" alt="Coverage" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+Для знакомства откройте [клиентский репозиторий](https://github.com/K0rzet/meme-factory-front) и скачайте [автономный сценарий на вымышленных данных](https://github.com/K0rzet/meme-factory-front/blob/main/docs/demo/index.html). Он не запускает этот API и не выполняет финансовых операций.
 
-## Description
+## Сценарий и технические решения
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+1. Автор подаёт результат: в журнале появляется `TASK_SUBMIT`.
+2. Заказчик возвращает работу с комментарием: журнал получает `TASK_REJECTED`.
+3. Повторная сдача добавляет новый `TASK_SUBMIT`, а приёмка — `TASK_COMPLETED`.
 
-## Installation
+[Пример журнала DEMO-21](docs/demo/task-events.json) содержит вымышленные значения и сокращённые поля, а не полный ответ API.
+
+См. [сервис хода задания](src/project/services/task-progress.service.ts), [контроллер задач](src/project/controllers/task.controller.ts) и [сервис событий](src/event/event.service.ts). Журнал и выполняемые действия разделены: клиенту не нужно выводить итог только из текущего текста кнопки. Этот перечень описывает демонстрационный поток, а не гарантию атомарности всех рабочих операций. Код проекта командный; изменения K0rzet в сервисе видны в [его истории](https://github.com/K0rzet/meme-factory-back/commits/main/src/project/services/task-progress.service.ts).
+
+## Сборка и тестовое окружение
+
+Node.js 20, Yarn Classic 1.22, NestJS 10, Prisma 5 и PostgreSQL. Из свежей копии можно подготовить клиент Prisma и сборку:
 
 ```bash
-$ yarn install
+yarn install --frozen-lockfile
+yarn prisma generate
+yarn build
 ```
 
-## Running the app
+`yarn test` запускает Jest в `src/`. Наличие команды не означает, что покрыт описанный сценарий. Для интеграционной проверки используйте отдельную БД; `yarn prisma migrate deploy` применит её миграции. Не запускайте миграции для рабочей БД ради проверки сценария. `yarn start:dev` запускает API и Telegram-интеграцию; это вариант для отдельного тестового бота, не обязательный для демонстрации. Swagger доступен по `/api` у локального запущенного сервера.
 
-```bash
-# development
-$ yarn run start
+Передавайте параметры через окружение процесса, не добавляя локальные значения в Git:
 
-# watch mode
-$ yarn run start:dev
+| Переменная | Назначение |
+|---|---|
+| `DATABASE_URL` | Обязательное подключение к отдельной PostgreSQL для API и миграций |
+| `BOT_TOKEN` | Токен отдельного тестового бота для запуска Telegram-интеграции |
+| `JWT_SECRET` | Секрет подписи JWT для собственного тестового окружения |
+| `PORT` | Необязательный порт API; по умолчанию 3037 |
+| `APP_URL` | Адрес Mini App для ссылки в сообщении тестового бота |
+| `HOST_URL` | Публичный адрес тестового сервера для ссылок, формируемых ботом |
 
-# production mode
-$ yarn run start:prod
-```
-
-## Test
-
-```bash
-# unit tests
-$ yarn run test
-
-# e2e tests
-$ yarn run test:e2e
-
-# test coverage
-$ yarn run test:cov
-```
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://kamilmysliwiec.com)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](LICENSE).
+Не переносите рабочие бот-токены, базу, переписку или кошельки в стенд. Медиа из существующего сервиса здесь не используются.

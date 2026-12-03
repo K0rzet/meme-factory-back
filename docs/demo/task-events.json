@@ -1,0 +1,30 @@
+{
+  "scenario": "DEMO-21",
+  "description": "Синтетический сокращённый журнал; не схема ответа API",
+  "events": [
+    {
+      "sequence": 1,
+      "actor": "creator",
+      "eventType": "TASK_SUBMIT",
+      "message": "Первый вариант готов"
+    },
+    {
+      "sequence": 2,
+      "actor": "advertiser",
+      "eventType": "TASK_REJECTED",
+      "message": "Увеличьте текст в финальном кадре"
+    },
+    {
+      "sequence": 3,
+      "actor": "creator",
+      "eventType": "TASK_SUBMIT",
+      "message": "Исправление готово"
+    },
+    {
+      "sequence": 4,
+      "actor": "advertiser",
+      "eventType": "TASK_COMPLETED",
+      "message": "Исправление принято"
+    }
+  ]
+}
