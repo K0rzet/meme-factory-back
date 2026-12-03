@@ -39,3 +39,12 @@ lerna-debug.log*
 .env
 /prisma/dev.db
 /uploads
+
+# Keep local environment files and dotenv templates out of Git.
+.env
+.env.*
+*.env
+*.env.*
+env.example
+env.sample
+env.template
